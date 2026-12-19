@@ -1,0 +1,4 @@
+{"name":"lost-found-server","version":"1.0.0","type":"module",
+"scripts":{"start":"node src/server.ts","test":"vitest run","typecheck":"tsc"},
+"dependencies":{"fastify":"^5.0.0","@fastify/cors":"^11.0.0"},
+"devDependencies":{"typescript":"^5.8.0","vitest":"^3.2.0","@types/node":"^24.0.0"}}

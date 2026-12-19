@@ -1,0 +1,42 @@
+openapi: 3.0.3
+info: {title: Бюро находок, version: 1.0.0}
+servers: [{url: 'http://localhost:3000'}]
+paths:
+  /health:
+    get: {summary: Проверка сервера, responses: {'200': {description: OK}}}
+  /items:
+    get:
+      summary: Список и поиск
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: status, in: query, schema: {type: string, enum: [found, returned]}}
+      responses: {'200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Item'}}}}}, '400': {description: Неверный фильтр}}
+    post:
+      summary: Добавить находку
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NewItem'}}}}
+      responses: {'201': {description: Создано, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}, '400': {description: Неверные данные}}
+  /items/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+    get: {summary: Карточка, responses: {'200': {description: OK}, '404': {description: Не найдено}}}
+    patch:
+      summary: Изменить
+      requestBody: {required: true, content: {application/json: {schema: {type: object, minProperties: 1, properties: {title: {type: string}, description: {type: string}, place: {type: string}}}}}}
+      responses: {'200': {description: OK}, '400': {description: Неверные данные}, '404': {description: Не найдено}}
+    delete: {summary: Удалить, responses: {'204': {description: Удалено}, '404': {description: Не найдено}}}
+  /items/{id}/return:
+    post:
+      summary: Выдать владельцу
+      parameters: [{name: id, in: path, required: true, schema: {type: integer}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [owner], properties: {owner: {type: string}}}}}}
+      responses: {'200': {description: Выдано}, '400': {description: Неверные данные}, '404': {description: Не найдено}, '409': {description: Уже выдано}}
+components:
+  schemas:
+    NewItem:
+      type: object
+      required: [title, description, place]
+      properties: {title: {type: string}, description: {type: string}, place: {type: string}}
+    Item:
+      allOf:
+        - $ref: '#/components/schemas/NewItem'
+        - type: object
+          properties: {id: {type: integer}, status: {type: string, enum: [found, returned]}, owner: {type: string, nullable: true}, createdAt: {type: string, format: date-time}}
